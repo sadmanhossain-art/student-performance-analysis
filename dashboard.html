@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Performance Dashboard</title>
+<style>
+:root{--navy:#1F3A5F;--teal:#2A9D8F;--amb:#E9A23B;--yel:#F2C811;--bg:#F3F2F1;--card:#fff;--tx:#252423;--mu:#605E5C}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+.hero{background:linear-gradient(135deg,#14284a,var(--navy) 60%,#24527f);color:#fff;padding:56px 24px 90px;text-align:center}
+.hero .tag{display:inline-block;background:var(--yel);color:#222;font-weight:700;font-size:12px;letter-spacing:.08em;padding:4px 12px;border-radius:20px}
+.hero h1{font-size:clamp(30px,5vw,52px);margin:16px 0 10px}.hero p{max-width:640px;margin:0 auto 24px;color:#cddbea;line-height:1.6}
+.btn{display:inline-block;background:var(--yel);color:#222;font-weight:700;padding:12px 28px;border-radius:6px;text-decoration:none}
+.wrap{max-width:1180px;margin:-56px auto 0;padding:0 16px 40px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+.card{background:var(--card);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.12);padding:16px}
+.kpi{border-top:4px solid var(--yel)}.kpi small{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.kpi b{display:block;font-size:30px;margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:22px 0 14px}.bar h2{margin:0;font-size:22px;flex:1 1 200px}
+.sl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mu)}
+.chip{border:1px solid #c8c6c4;background:#fff;border-radius:4px;padding:5px 10px;cursor:pointer;font-size:12.5px}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.reset{background:none;border:0;color:#0b63ce;cursor:pointer;font-size:13px;text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.card h3{margin:0 0 12px;font-size:15px}
+.row{display:grid;grid-template-columns:118px 1fr;gap:10px;align-items:center;margin:9px 0;font-size:12.5px;opacity:.55}
+.row.sel,.nosel .row{opacity:1}.row .lb{text-align:right;line-height:1.2}.row .lb i{display:block;font-style:normal;color:var(--mu);font-size:11px}
+.b{height:11px;margin:2px 0;border-radius:0 3px 3px 0;position:relative;min-width:2px;transition:width .35s}
+.b span{position:absolute;left:calc(100% + 5px);top:-2px;font-size:11px;color:var(--mu);white-space:nowrap}
+.m{background:var(--navy)}.r{background:var(--teal)}.w{background:var(--amb)}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mu);margin-bottom:8px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:14px}
+.ins .card{border-left:4px solid var(--teal);font-size:14px;line-height:1.55}
+footer{text-align:center;color:var(--mu);font-size:12.5px;padding:10px 16px 30px}
+</style></head><body>
+<section class="hero"><span class="tag">EXPLORATORY DATA ANALYSIS</span>
+<h1>Student Performance Dashboard</h1>
+<p>Interactive view of Mathematics, Reading and Writing scores for 1,000 students across gender, group, parental education, lunch type and test preparation.</p>
+<a class="btn" href="#dash">Open Dashboard</a></section>
+<div class="wrap" id="dash">
+<div class="kpis" id="kpis"></div>
+<div class="bar"><h2>Filters</h2>
+<div class="sl" id="slicers"></div><button class="reset" id="reset">Clear all</button></div>
+<div class="card"><div class="leg"><span><i class="m"></i>Math</span><span><i class="r"></i>Reading</span><span><i class="w"></i>Writing</span><span>Bars show mean score (0 to 100). Click a bar group to filter.</span></div></div>
+<div class="grid" id="charts" style="margin-top:14px"></div>
+<div class="ins">
+<div class="card"><b>Math is the weakest subject</b><br>Overall mean 66.1 versus 69.2 in Reading and 68.1 in Writing.</div>
+<div class="card"><b>Gender gap flips by subject</b><br>Males lead in Math; females lead in Reading and Writing.</div>
+<div class="card"><b>Lunch type and test preparation</b><br>Standard lunch and completed test prep go with higher scores in every subject.</div>
+</div>
+<footer>Associations observed in this dataset, not proof of cause. Built from the cleaned Students Performance in Exams data.</footer>
+</div>
+<script>
+const D=[["female", "male"], ["group A", "group B", "group C", "group D", "group E"], ["some high school", "high school", "some college", "associate's degree", "bachelor's degree", "master's degree"], ["standard", "free/reduced"], ["completed", "none"]],R=[[0,0,3,1,1,3,143,193,180],[0,0,3,0,0,2,120,135,136],[0,0,3,0,1,1,82,93,93],[0,0,4,0,1,3,155,180,185],[0,0,1,1,0,3,164,186,186],[0,0,1,0,0,2,143,162,155],[0,0,1,0,1,2,116,141,136],[0,0,5,1,1,1,50,67,73],[0,0,5,0,1,1,50,53,58],[0,0,2,1,1,2,110,125,112],[0,0,2,0,0,2,150,166,173],[0,0,2,0,1,4,237,275,280],[0,0,0,1,1,5,232,284,265],[0,0,0,0,0,3,236,275,269],[0,0,0,0,1,2,119,149,142],[0,1,3,1,0,2,144,171,167],[0,1,3,1,1,5,258,343,327],[0,1,3,0,0,5,356,399,409],[0,1,3,0,1,11,683,747,746],[0,1,4,1,1,3,230,249,245],[0,1,4,0,0,2,131,155,162],[0,1,4,0,1,6,424,476,472],[0,1,1,1,0,5,279,341,336],[0,1,1,1,1,6,291,383,357],[0,1,1,0,0,4,272,311,309],[0,1,1,0,1,13,810,898,869],[0,1,5,1,0,3,187,243,234],[0,1,5,0,1,2,167,185,177],[0,1,2,1,0,3,166,197,201],[0,1,2,1,1,4,238,263,263],[0,1,2,0,0,2,138,159,158],[0,1,2,0,1,6,375,416,417],[0,1,0,1,0,4,248,298,303],[0,1,0,1,1,4,163,209,189],[0,1,0,0,0,5,271,334,328],[0,1,0,0,1,9,555,615,616],[0,2,3,1,0,3,206,228,232],[0,2,3,1,1,6,353,422,406],[0,2,3,0,0,15,1019,1177,1220],[0,2,3,0,1,21,1337,1497,1459],[0,2,4,1,0,6,347,428,452],[0,2,4,1,1,5,266,338,333],[0,2,4,0,0,7,511,590,596],[0,2,4,0,1,8,587,656,670],[0,2,1,1,0,3,176,216,213],[0,2,1,1,1,10,437,573,524],[0,2,1,0,0,2,118,139,151],[0,2,1,0,1,15,938,1051,1033],[0,2,5,1,0,1,65,81,81],[0,2,5,1,1,2,92,123,115],[0,2,5,0,0,3,204,239,239],[0,2,5,0,1,1,73,78,74],[0,2,2,1,0,5,281,372,365],[0,2,2,1,1,9,471,560,550],[0,2,2,0,0,11,812,921,933],[0,2,2,0,1,19,1235,1360,1383],[0,2,0,1,0,5,279,339,343],[0,2,0,1,1,7,303,385,359],[0,2,0,0,0,8,543,604,615],[0,2,0,0,1,8,513,573,574],[0,3,3,1,0,5,325,402,410],[0,3,3,1,1,7,325,400,406],[0,3,3,0,0,3,218,245,254],[0,3,3,0,1,9,653,704,690],[0,3,4,1,0,1,93,100,100],[0,3,4,1,1,5,305,355,376],[0,3,4,0,0,2,139,151,164],[0,3,4,0,1,5,370,408,403],[0,3,1,1,0,2,117,118,127],[0,3,1,1,1,3,161,201,182],[0,3,1,0,0,4,270,302,316],[0,3,1,0,1,8,497,547,544],[0,3,5,1,0,3,193,224,245],[0,3,5,1,1,1,40,59,54],[0,3,5,0,0,2,147,153,165],[0,3,5,0,1,9,619,688,720],[0,3,2,1,0,6,369,444,455],[0,3,2,1,1,11,696,805,803],[0,3,2,0,0,7,532,576,605],[0,3,2,0,1,11,787,846,845],[0,3,0,1,0,3,144,206,205],[0,3,0,1,1,4,192,236,228],[0,3,0,0,0,6,433,482,494],[0,3,0,0,1,12,792,900,887],[0,4,3,1,0,2,140,154,161],[0,4,3,1,1,3,193,216,213],[0,4,3,0,0,5,414,437,444],[0,4,3,0,1,8,600,635,631],[0,4,4,1,0,1,92,100,100],[0,4,4,1,1,1,61,58,62],[0,4,4,0,0,3,249,251,252],[0,4,4,0,1,5,346,374,366],[0,4,1,1,0,2,123,149,151],[0,4,1,1,1,3,162,165,165],[0,4,1,0,0,2,133,142,155],[0,4,1,0,1,5,372,386,360],[0,4,5,1,1,3,182,214,206],[0,4,5,0,0,2,182,198,195],[0,4,5,0,1,2,143,160,159],[0,4,2,1,0,2,117,143,139],[0,4,2,1,1,2,124,134,127],[0,4,2,0,0,4,288,309,310],[0,4,2,0,1,8,592,608,619],[0,4,0,1,1,4,216,236,232],[0,4,0,0,0,1,80,85,85],[0,4,0,0,1,1,77,79,80],[1,0,3,1,0,2,119,137,135],[1,0,3,1,1,2,109,118,99],[1,0,3,0,0,1,97,92,86],[1,0,3,0,1,3,184,171,161],[1,0,4,1,0,1,49,58,60],[1,0,4,1,1,1,62,72,65],[1,0,4,0,0,3,242,220,230],[1,0,4,0,1,4,298,287,280],[1,0,1,1,0,1,72,67,65],[1,0,1,1,1,3,146,150,134],[1,0,1,0,0,1,72,73,74],[1,0,1,0,1,6,375,353,339],[1,0,5,1,1,1,73,74,72],[1,0,2,1,0,2,131,125,135],[1,0,2,1,1,3,161,164,150],[1,0,2,0,0,3,239,219,208],[1,0,2,0,1,2,122,110,112],[1,0,0,1,0,1,61,62,61],[1,0,0,1,1,5,306,298,267],[1,0,0,0,0,4,221,225,225],[1,0,0,0,1,4,239,197,177],[1,1,3,1,0,3,209,205,190],[1,1,3,1,1,4,229,217,211],[1,1,3,0,0,4,319,320,315],[1,1,3,0,1,7,512,451,433],[1,1,4,1,0,1,87,90,88],[1,1,4,1,1,5,326,304,289],[1,1,4,0,1,3,188,185,177],[1,1,1,1,1,5,244,223,204],[1,1,1,0,0,6,406,360,357],[1,1,1,0,1,9,568,530,508],[1,1,5,1,1,1,49,53,52],[1,1,2,1,0,3,193,204,202],[1,1,2,1,1,6,325,319,290],[1,1,2,0,0,6,468,483,468],[1,1,2,0,1,7,435,392,376],[1,1,0,1,0,1,49,50,52],[1,1,0,1,1,1,48,52,45],[1,1,0,0,0,9,646,634,609],[1,1,0,0,1,5,369,333,313],[1,2,3,1,0,5,311,317,321],[1,2,3,1,1,8,531,506,480],[1,2,3,0,0,7,526,531,525],[1,2,3,0,1,13,922,870,838],[1,2,4,1,0,1,70,75,74],[1,2,4,1,1,3,151,180,163],[1,2,4,0,0,6,498,481,480],[1,2,4,0,1,4,296,279,268],[1,2,1,1,0,3,151,148,153],[1,2,1,1,1,7,387,401,368],[1,2,1,0,0,7,495,463,450],[1,2,1,0,1,17,1196,1132,1054],[1,2,5,1,0,4,259,253,268],[1,2,5,1,1,3,194,207,187],[1,2,5,0,0,1,91,85,85],[1,2,5,0,1,4,296,274,272],[1,2,2,1,0,2,117,122,123],[1,2,2,1,1,7,443,413,384],[1,2,2,0,0,3,270,249,258],[1,2,2,0,1,13,865,793,756],[1,2,0,1,0,5,264,275,267],[1,2,0,1,1,4,277,267,240],[1,2,0,0,0,4,284,285,267],[1,2,0,0,1,8,504,488,436],[1,3,3,1,0,2,140,153,153],[1,3,3,1,1,7,494,479,461],[1,3,3,0,0,4,302,282,292],[1,3,3,0,1,13,923,862,827],[1,3,4,1,0,4,248,262,269],[1,3,4,1,1,4,236,222,226],[1,3,4,0,0,2,135,135,142],[1,3,4,0,1,5,366,331,333],[1,3,1,1,0,3,215,209,213],[1,3,1,1,1,8,493,492,460],[1,3,1,0,0,2,123,105,114],[1,3,1,0,1,14,890,860,823],[1,3,5,1,0,1,84,89,90],[1,3,5,0,1,7,585,562,560],[1,3,2,1,0,1,69,60,63],[1,3,2,1,1,8,510,475,467],[1,3,2,0,0,9,677,657,677],[1,3,2,0,1,14,965,886,889],[1,3,0,1,0,2,135,138,138],[1,3,0,1,1,4,222,182,182],[1,3,0,0,0,8,615,587,595],[1,3,0,0,1,11,805,768,726],[1,4,3,1,0,5,392,359,357],[1,4,3,1,1,3,200,189,175],[1,4,3,0,0,7,533,502,492],[1,4,3,0,1,6,449,387,382],[1,4,4,1,0,2,149,142,144],[1,4,4,0,0,4,331,292,307],[1,4,4,0,1,2,150,130,126],[1,4,1,1,0,2,143,137,129],[1,4,1,1,1,1,55,56,51],[1,4,1,0,0,2,168,171,157],[1,4,1,0,1,5,401,341,318],[1,4,5,0,1,1,90,85,84],[1,4,2,1,0,2,136,126,121],[1,4,2,1,1,1,93,90,83],[1,4,2,0,0,4,349,319,298],[1,4,2,0,1,12,885,813,760],[1,4,0,1,0,2,151,150,139],[1,4,0,0,0,6,476,434,423],[1,4,0,0,1,4,298,268,239]];
+const K=["g","r","p","l","t"],T=["Gender","Group","Parental education","Lunch","Test preparation"];
+const F=K.map(()=>new Set());
+const nm=s=>s.replace("'","\u2019").replace(/^./,c=>c.toUpperCase());
+const $=id=>document.getElementById(id);
+function agg(skip){let n=0,m=0,r=0,w=0;
+ for(const x of R){if(F.every((f,i)=>i===skip||!f.size||f.has(x[i]))){n+=x[5];m+=x[6];r+=x[7];w+=x[8]}}
+ return{n,m:n?m/n:0,r:n?r/n:0,w:n?w/n:0}}
+function sub(i,v){let n=0,m=0,r=0,w=0;
+ for(const x of R){if(x[i]===v&&F.every((f,j)=>j===i||!f.size||f.has(x[j]))){n+=x[5];m+=x[6];r+=x[7];w+=x[8]}}
+ return{n,m:n?m/n:0,r:n?r/n:0,w:n?w/n:0}}
+function toggle(i,v){F[i].has(v)?F[i].delete(v):F[i].add(v);draw()}
+function draw(){
+ const t=agg(-1),avg=(t.m+t.r+t.w)/3;
+ $("kpis").innerHTML=[["Students",t.n.toLocaleString()],["Avg Math",t.m.toFixed(1)],["Avg Reading",t.r.toFixed(1)],["Avg Writing",t.w.toFixed(1)],["Overall Average",t.n?avg.toFixed(1):"0.0"]]
+  .map(a=>'<div class="card kpi"><small>'+a[0]+'</small><b>'+a[1]+'</b></div>').join("");
+ $("slicers").innerHTML=D.map((d,i)=>'<span><b>'+T[i]+':</b></span>'+d.map((v,j)=>'<span class="chip'+(F[i].has(j)?' on':'')+'" data-i="'+i+'" data-j="'+j+'">'+nm(v)+'</span>').join("")).join('<span style="width:14px"></span>');
+ document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>toggle(+c.dataset.i,+c.dataset.j));
+ $("charts").innerHTML=D.map((d,i)=>{
+  const ns=!F[i].size;
+  return '<div class="card'+(ns?' nosel':'')+'"><h3>Mean score by '+T[i].toLowerCase()+'</h3>'+d.map((v,j)=>{
+   const s=sub(i,j);if(!s.n)return"";
+   const bar=(c,x)=>'<div class="b '+c+'" style="width:'+x.toFixed(1)+'%"><span>'+x.toFixed(1)+'</span></div>';
+   return '<div class="row'+(F[i].has(j)?' sel':'')+'" data-i="'+i+'" data-j="'+j+'" style="cursor:pointer"><div class="lb">'+nm(v)+'<i>n = '+s.n+'</i></div><div style="padding-right:34px">'+bar("m",s.m)+bar("r",s.r)+bar("w",s.w)+'</div></div>'}).join("")+'</div>'}).join("");
+ document.querySelectorAll(".row").forEach(c=>c.onclick=()=>toggle(+c.dataset.i,+c.dataset.j));
+}
+$("reset").onclick=()=>{F.forEach(f=>f.clear());draw()};
+draw();
+</script></body></html>
